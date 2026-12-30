@@ -368,7 +368,7 @@ function InspectorBody(p) {
               <button
                 type="button"
                 onClick={() => setSky(true)}
-                className="self-start rounded-ctl border border-ctl px-3 py-1.5 text-sm text-ink hover:bg-hover"
+                className={`${BTN.tool} self-start`}
               >
                 Open the sky map
               </button>
@@ -384,7 +384,7 @@ function InspectorBody(p) {
             <button
               type="button"
               onClick={copy}
-              className="rounded-ctl border border-ctl px-3 py-1.5 text-sm text-ink hover:bg-hover"
+              className={BTN.tool}
             >
               Copy link
             </button>
@@ -453,7 +453,7 @@ export default function Inspector({ open, wide, onClose, ...body }) {
         data-close
         onClick={onClose}
         aria-label="Close details"
-        className="grid h-8 w-8 place-items-center rounded-ctl text-ink-2 hover:bg-hover hover:text-ink"
+        className="grid size-10 place-items-center sm:size-8 rounded-ctl text-ink-2 hover:bg-hover hover:text-ink"
       >
         ✕
       </button>

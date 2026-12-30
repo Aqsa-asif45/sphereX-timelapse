@@ -1,4 +1,5 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { PIXEL_ARCSEC } from '../../lib/astro'
 import { drawOverlays, paintBad } from '../../lib/overlays'
 import { GAP as GAP_RGB, paintDiff, paintHeat, paintRgb, upscaleBicubic } from '../../lib/render'
@@ -137,6 +138,7 @@ function drawScene(x, scene, n, scale, { contrast, stretch, smooth }) {
  */
 function Readout({ ref, describe }) {
   const [hit, setHit] = useState(null)
+  const touch = useMediaQuery('(hover: none)')
   useImperativeHandle(ref, () => setHit, [])
   const body = hit ? describe?.(hit) : null
   return (
@@ -145,7 +147,13 @@ function Readout({ ref, describe }) {
       aria-hidden="true"
       data-testid="readout"
     >
-      {body ?? <span className="text-ink-3">Point at a pixel for its value, noise, flags, RA and Dec · scroll to zoom · drag to pan</span>}
+      {body ?? (
+        <span className="text-ink-3">
+          {touch
+            ? 'Tap a pixel for its value, noise, flags, RA and Dec · pinch to zoom · drag to pan when zoomed in'
+            : 'Point at a pixel for its value, noise, flags, RA and Dec · scroll to zoom · drag to pan'}
+        </span>
+      )}
     </div>
   )
 }
@@ -251,15 +259,45 @@ export default function Viewer(p) {
     }
   }, [])
 
+  const fingers = useRef(new Map()) // touches on the picture now: id -> [x, y]
+  const pinch = useRef(null) // two fingers: { dist, zoom } when the second one landed
+  const spread = () => {
+    const [a, b] = [...fingers.current.values()]
+    return { dist: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }
+  }
+  const lift = (e) => {
+    fingers.current.delete(e.pointerId)
+    if (fingers.current.size < 2) pinch.current = null
+  }
+
   const down = useRef(null) // where a press started, to tell a click (measure here) from a drag
   const onPointerDown = (e) => {
     if (e.target.closest?.('button')) return
+    if (e.pointerType === 'touch') {
+      fingers.current.set(e.pointerId, [e.clientX, e.clientY])
+      if (fingers.current.size === 2) {
+        pinch.current = { dist: spread().dist, zoom: p.zoom }
+        drag.current = down.current = null // a pinch is neither a drag nor a tap
+        return
+      }
+    }
     down.current = [e.clientX, e.clientY]
     if (p.zoom <= 1) return
     drag.current = { x: e.clientX, y: e.clientY, cx: centre?.cx ?? dataW / 2, cy: centre?.cy ?? dataH / 2 }
     e.currentTarget.setPointerCapture?.(e.pointerId)
   }
   const onPointerMove = (e) => {
+    if (fingers.current.has(e.pointerId)) fingers.current.set(e.pointerId, [e.clientX, e.clientY])
+    if (pinch.current) {
+      const { dist, mid } = spread()
+      const z = pinch.current.zoom * (dist / pinch.current.dist)
+      // steps of 6%: every zoom is saved in the address, and browsers limit how often that may change
+      if (Math.abs(z / geo.current.zoom - 1) > 0.06) {
+        const r = box.current.getBoundingClientRect()
+        zoomTo(z, [mid[0] - r.left, mid[1] - r.top])
+      }
+      return
+    }
     const d = drag.current
     if (!d) {
       const r = box.current.getBoundingClientRect()
@@ -276,25 +314,34 @@ export default function Viewer(p) {
   }
   const onPointerUp = (e) => {
     const d = down.current
+    const touch = e.pointerType === 'touch'
     down.current = null
+    lift(e)
     endDrag()
-    if (!p.onPick || !d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 4) return
+    if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > (touch ? 10 : 4)) return
     const r = box.current.getBoundingClientRect()
     const h = hitTest(e.clientX - r.left, e.clientY - r.top, g, dims, p.n)
-    if (h) p.onPick(h)
+    if (touch) readout.current?.(h) // no pointer to hover with: a tap shows the pixel, until the next tap
+    if (h) p.onPick?.(h)
   }
 
-  const btn = 'grid h-8 w-8 place-items-center rounded-ctl border border-ctl bg-bg-2/90 text-ink hover:bg-hover disabled:opacity-40'
+  const btn = 'grid size-10 place-items-center rounded-ctl border border-ctl bg-bg-2/90 text-ink hover:bg-hover disabled:opacity-40 sm:size-8'
   return (
     <figure className="flex min-h-0 flex-1 flex-col gap-2">
       <div
         ref={box}
-        className={`relative min-h-[320px] flex-1 overflow-hidden rounded-panel border border-line bg-bg ${p.zoom > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
+        className={`relative min-h-[320px] flex-1 overflow-hidden rounded-panel border border-line bg-bg ${p.zoom > 1 ? 'cursor-grab touch-none active:cursor-grabbing' : 'touch-pan-y'}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={endDrag}
-        onPointerLeave={() => readout.current?.(null)}
+        onPointerCancel={(e) => {
+          lift(e)
+          down.current = null
+          endDrag()
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType !== 'touch') readout.current?.(null)
+        }}
         data-testid="viewer"
       >
         <canvas

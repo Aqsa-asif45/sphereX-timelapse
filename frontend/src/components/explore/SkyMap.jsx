@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { aladinLib } from '../../lib/sky'
+import { FIELD } from '../../lib/ui'
 
 /** Other telescopes' all-sky pictures from ESA's HiPS mirror (reachable where CDS's own servers are not). */
 const SURVEYS = [
@@ -80,7 +81,7 @@ export default function SkyMap({ ra, dec, fovArcmin }) {
       {state === 'ready' && (
         <label className="flex items-center gap-2 text-xs text-ink-2">
           Survey
-          <select className="min-w-0 flex-1 rounded-ctl border border-ctl bg-raised px-2 py-1 text-xs text-ink" value={survey} onChange={(e) => setSurvey(e.target.value)}>
+          <select className={`${FIELD} flex-1`} value={survey} onChange={(e) => setSurvey(e.target.value)}>
             {SURVEYS.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -90,7 +91,7 @@ export default function SkyMap({ ra, dec, fovArcmin }) {
         </label>
       )}
       <p className="text-xs text-ink-3">
-        The amber square is the SPHEREx field in the viewer. Drag to pan, scroll to zoom. Another telescope's picture, not SPHEREx data
+        The amber square is the SPHEREx field in the viewer. Drag to pan, scroll or pinch to zoom. Another telescope's picture, not SPHEREx data
         (Aladin Lite by CDS; images from ESA's sky mirror).
       </p>
     </div>

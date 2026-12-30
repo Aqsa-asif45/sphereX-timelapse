@@ -40,7 +40,7 @@ export default function OverlayBar({ hasTarget, gaia, wise, flagsNote }) {
     ['bad', 'Bad pixels', 'Pixels SPHEREx flagged as untrustworthy, tinted cyan (stronger = flagged in more exposures)'],
   ]
   return (
-    <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2" data-testid="overlays">
+    <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2 *:py-1.5 sm:*:py-0" data-testid="overlays">
       <legend className="sr-only">Overlays</legend>
       <span className="text-xs text-ink-3" aria-hidden="true">
         Overlays

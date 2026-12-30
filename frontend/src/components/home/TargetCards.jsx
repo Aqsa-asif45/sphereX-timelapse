@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { Link } from 'react-router'
 import * as api from '../../lib/api'
 import { LOOK_FOR, SKY_TARGETS } from '../../lib/targets'
+import { H2 } from '../../lib/ui'
 import { inView, rise, stagger } from './motion'
 import TargetPreview from './TargetPreview'
 
@@ -17,7 +18,7 @@ export default function TargetCards() {
   return (
     <motion.section aria-labelledby="targets-h" className="border-t border-line pt-8" {...inView} variants={stagger}>
       <motion.div variants={rise} className="mb-4">
-        <h2 id="targets-h" className="text-2xl font-medium tracking-tight">
+        <h2 id="targets-h" className={H2}>
           Five targets from the challenge
         </h2>
         <p className="mt-1.5 text-ink-2">

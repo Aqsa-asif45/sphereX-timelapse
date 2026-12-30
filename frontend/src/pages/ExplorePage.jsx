@@ -11,6 +11,7 @@ import StageBar from '../components/explore/StageBar'
 import TimeControls from '../components/explore/TimeControls'
 import TimeRuler from '../components/explore/TimeRuler'
 import Viewer from '../components/explore/Viewer'
+import BackLink from '../components/layout/BackLink'
 import { catalogQuery, useCatalog } from '../hooks/useCatalog'
 import { useCutouts } from '../hooks/useCutouts'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -26,7 +27,7 @@ import { idsKey } from '../lib/engine'
 import { marksAsCandidates, reviewKey, toCandidates } from '../lib/movers'
 import { WIDE_PX, badFraction, differenceOf, flagName, fmtMJy, isBadBit, readPixel, signed } from '../lib/overlays'
 import { combine } from '../lib/render'
-import { BTN } from '../lib/ui'
+import { BTN, H1, PAGE_WIDE } from '../lib/ui'
 import { KEYS, load, save } from '../lib/storage'
 import { SKY_TARGETS } from '../lib/targets'
 import { VIEW_LABEL, bandOf, combineItem, deepItem, exposureItem, inBand, panelsFor, visitItem } from '../lib/scenes'
@@ -55,12 +56,12 @@ function Notice({ children, onRetry, tone = 'info' }) {
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`grid min-h-[320px] flex-1 place-items-center rounded-panel border p-6 text-center ${tone === 'error' ? 'border-danger/40 text-ink' : 'border-dashed border-line-2 text-ink-2'}`}
+      className={`grid min-h-[320px] flex-1 place-items-center rounded-panel border p-4 sm:p-6 text-center ${tone === 'error' ? 'border-danger/40 text-ink' : 'border-dashed border-line-2 text-ink-2'}`}
     >
       <div className="flex max-w-lg flex-col items-center gap-3">
         <div>{children}</div>
         {onRetry && (
-          <button type="button" onClick={onRetry} className="rounded-ctl border border-ctl px-3 py-1.5 text-ink hover:bg-hover">
+          <button type="button" onClick={onRetry} className={BTN.tool}>
             Try again
           </button>
         )}
@@ -410,10 +411,11 @@ export default function ExplorePage({ embed = false }) {
   if (!p.q)
     body = (
       <Notice>
-        <p>Search for a star name or coordinates above, or open one of the five challenge targets:</p>
+        <h1 className={`${H1} text-ink`}>Explore a star</h1>
+        <p className="mt-1.5">Search for a star name or coordinates above, or open one of the five challenge targets:</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           {SKY_TARGETS.map((x) => (
-            <Link key={x.slug} to={`/explore?q=${encodeURIComponent(x.name)}`} className={BTN.small}>
+            <Link key={x.slug} to={`/explore?q=${encodeURIComponent(x.name)}`} className={BTN.tool}>
               {x.name}
             </Link>
           ))}
@@ -496,7 +498,12 @@ export default function ExplorePage({ embed = false }) {
                   ? `A and B are the same visit (visit ${A + 1}), so nothing can differ between them. Pick another visit for A or B.`
                   : diffNote
                     ? 'Orange: brighter in A. Blue: brighter in B. A moving star leaves an orange-and-blue pair.'
-                    : `${VIEW_LABEL[p.view]}. Click a visit on the ruler${COMPARE.includes(p.view) ? ' to set A (shift-click sets B)' : ''}. Space plays or pauses; the arrow keys step.`}
+                    : `${VIEW_LABEL[p.view]}. Choose a visit on the ruler${COMPARE.includes(p.view) ? ' to set A' : ''}.`}
+                {!sameVisit && !diffNote && (
+                  <span className="[@media(hover:none)]:hidden">
+                    {COMPARE.includes(p.view) && ' Shift-click sets B.'} Space plays or pauses; the arrow keys step.
+                  </span>
+                )}
               </p>
             </>
           )}
@@ -595,26 +602,30 @@ export default function ExplorePage({ embed = false }) {
   )
 
   return (
-    <main id="main" className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-3 px-4 py-4">
-      <StageBar
-        target={t}
-        frames={frames}
-        visits={visits}
-        p={p}
-        set={set}
-        disabledColours={disabledColours}
-        detailsOpen={detailsOpen}
-        onDetails={() => setUi({ details: !detailsOpen })}
-      />
-      <OverlayBar hasTarget={!!t} gaia={overlays.gaia ? gaia : null} wise={overlays.wise ? wise : null} flagsNote={flagsNote} />
-      <div className={wide && detailsOpen ? 'grid flex-1 grid-cols-[minmax(0,1fr)_360px] items-start gap-3' : 'flex flex-1 flex-col'}>
+    <main id="main" className={`${PAGE_WIDE} flex flex-1 flex-col gap-3 pt-3 pb-6`}>
+      <BackLink to="/start" />
+      {p.q && (
+        <StageBar
+          target={t}
+          frames={frames}
+          visits={visits}
+          p={p}
+          set={set}
+          disabledColours={disabledColours}
+          detailsOpen={detailsOpen}
+          onDetails={() => setUi({ details: !detailsOpen })}
+        >
+          <OverlayBar hasTarget={!!t} gaia={overlays.gaia ? gaia : null} wise={overlays.wise ? wise : null} flagsNote={flagsNote} />
+        </StageBar>
+      )}
+      <div className={p.q && wide && detailsOpen ? 'grid flex-1 grid-cols-[minmax(0,1fr)_360px] items-start gap-3' : 'flex flex-1 flex-col'}>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 self-stretch">
           {body}
           {p.q && <ActivityLog />}
         </div>
-        {wide && inspector}
+        {p.q && wide && inspector}
       </div>
-      {!wide && inspector}
+      {p.q && !wide && inspector}
     </main>
   )
 }

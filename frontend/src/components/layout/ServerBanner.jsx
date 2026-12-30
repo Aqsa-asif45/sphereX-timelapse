@@ -1,4 +1,5 @@
 import { useServerStatus } from '../../hooks/useServerStatus'
+import { BTN } from '../../lib/ui'
 
 /** Says out loud when the backend cannot be reached, with a way to try again. */
 export default function ServerBanner() {
@@ -16,7 +17,7 @@ export default function ServerBanner() {
       <button
         type="button"
         onClick={retry}
-        className="rounded-ctl border border-ctl px-3 py-1 text-ink hover:bg-hover"
+        className={BTN.small}
       >
         Try again
       </button>

@@ -138,7 +138,7 @@ export default function Chart(p) {
                 <g key={b.det}>
                   <rect x={a} y={T} width={z - a} height={H - T - B} fill={`rgba(166,154,255,${k % 2 ? 0.018 : 0.055})`} />
                   <text x={(a + z) / 2} y={T - 8} textAnchor="middle" style={{ ...tick, fontSize: 10 }}>
-                    Band {b.det}
+                    {W < 460 ? `B${b.det}` : `Band ${b.det}`}
                   </text>
                 </g>
               )

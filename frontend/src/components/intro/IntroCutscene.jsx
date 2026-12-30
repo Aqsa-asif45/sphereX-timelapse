@@ -226,7 +226,7 @@ export default function IntroCutscene({ onDone }) {
     useGalaxy.getState().go(to, 'galaxy') // the intro always ends with the zoom into a spiral galaxy
     onDone()
   }
-  const btn = 'rounded-full border border-ctl bg-bg-2/70 px-4 py-2 text-sm text-ink backdrop-blur hover:bg-hover disabled:opacity-40'
+  const btn = BTN.secondary
 
   return (
     <motion.div
@@ -287,7 +287,7 @@ export default function IntroCutscene({ onDone }) {
               )}
               {last && (
                 <motion.div variants={itemV} className="flex flex-wrap gap-3 pt-1">
-                  <button type="button" onClick={() => leaveTo('/start')} className="rounded-full bg-time px-6 py-2.5 font-semibold text-bg hover:brightness-110">
+                  <button type="button" onClick={() => leaveTo('/start')} className={BTN.primary}>
                     Start exploring →
                   </button>
                   <button type="button" onClick={onDone} className={btn}>

@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { fmtDateTime, fmtMonth, gridToSky, plural, positionAt, wlColor } from '../../lib/astro'
 import { skyToGrid } from '../../lib/overlays'
 import { APERTURE_PX, FEATURES, download, fmtFlux, lightCurve, timeColour } from '../../lib/photometry'
-import { BTN } from '../../lib/ui'
+import { BTN, SEG, segItem } from '../../lib/ui'
 import Chart from './Chart'
 
 const fmtDay = (mjd) => fmtDateTime(mjd).split(',')[0]
-const btn = 'rounded-ctl border border-ctl px-3 py-1 text-sm text-ink hover:bg-hover disabled:opacity-40'
+const btn = BTN.tool
 
 /** Grid position (0-based pixel centres) of the target on a date. */
 const targetAt = (t, center, n, mjd) => skyToGrid(center, n, ...positionAt(t, mjd)).map((v) => v - 0.5)
@@ -134,23 +134,22 @@ export default function SpectrumLab({ q, target, frames, visits, engine, version
     download(`${String(target?.name ?? 'spherex').replace(/[^\w]+/g, '-')}-spectrum.csv`, 'text/csv', '﻿' + rows.join('\r\n'))
   }
 
-  const tabCls = (on) => `rounded-[4px] px-3 py-1 text-sm ${on ? 'bg-focus/20 text-ink' : 'text-ink-2 hover:text-ink'}`
   const warn = 'rounded-ctl border px-3 py-2 text-sm'
   return (
     <div className="flex flex-col gap-3" data-testid="spectrum-lab">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div role="tablist" aria-label="Chart" className="flex rounded-ctl border border-ctl p-0.5">
-          <button type="button" role="tab" aria-selected={tab === 'spectrum'} className={tabCls(tab === 'spectrum')} onClick={() => setTab('spectrum')}>
+        <div role="tablist" aria-label="Chart" className={`${SEG} flex`}>
+          <button type="button" role="tab" aria-selected={tab === 'spectrum'} className={segItem(tab === 'spectrum')} onClick={() => setTab('spectrum')}>
             Spectrum
           </button>
-          <button type="button" role="tab" aria-selected={tab === 'time'} className={tabCls(tab === 'time')} onClick={() => setTab('time')}>
+          <button type="button" role="tab" aria-selected={tab === 'time'} className={segItem(tab === 'time')} onClick={() => setTab('time')}>
             Brightness over time
           </button>
         </div>
-        <p className="min-w-0 flex-1 text-sm text-ink-2">
+        <p className="basis-full text-sm text-ink-2 sm:min-w-0 sm:flex-1 sm:basis-0">
           {probe ? (
             <>
-              Measured at the point you clicked{probeSky && <span className="num font-mono"> ({probeSky[0].toFixed(4)}°, {probeSky[1].toFixed(4)}°)</span>}.{' '}
+              Measured at the point you chose{probeSky && <span className="num font-mono"> ({probeSky[0].toFixed(4)}°, {probeSky[1].toFixed(4)}°)</span>}.{' '}
               <button type="button" className={`${BTN.small} ml-1 align-middle`} onClick={() => setProbe(null)}>
                 Back to the target
               </button>
@@ -158,7 +157,7 @@ export default function SpectrumLab({ q, target, frames, visits, engine, version
           ) : (
             <>
               Measured at {target?.name ?? 'the target'}
-              {target?.pmra || target?.pmdec ? ', following its motion' : ''}. Click the image to measure anywhere else.
+              {target?.pmra || target?.pmdec ? ', following its motion' : ''}. Choose a point on the image to measure anywhere else.
             </>
           )}
         </p>

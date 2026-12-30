@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useSearchParams } from 'react-router'
 import { KEYS, load } from '../../lib/storage'
+import { pageFor } from '../../lib/ui'
 import SearchBox from '../search/SearchBox'
 import Logo from './Logo'
 import { GLASS_PAGES } from './glass'
@@ -51,59 +52,61 @@ export default function TopBar() {
 
   return (
     <header
-      className={`relative flex h-14 items-center gap-2 border-b px-4 sm:gap-4 ${
+      className={`relative border-b ${
         glass
           ? 'border-white/10 bg-bg/55 backdrop-blur-md backdrop-saturate-150'
           : 'border-line bg-bg'
       }`}
     >
-      <Link
-        to="/"
-        className="flex shrink-0 items-center gap-2 rounded-ctl transition hover:opacity-80"
-        aria-label="SPHEREx TimeLens home"
-        title="Home"
-      >
-        <Logo size={24} />
-        <span className="hidden font-medium tracking-tight sm:inline">
-          <b className="font-semibold">SPHEREx</b> TimeLens
-        </span>
-      </Link>
-      {onExplore && (
-        <SearchBox key={params.get('q') ?? ''} initial={params.get('q') ?? ''} id="top-search" />
-      )}
-      <span className="flex-1" />
-      <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
-        {links.map((l) => (
-          <NavLink key={l.label} to={l.to} className={navClass}>
-            {l.label}
-          </NavLink>
-        ))}
-      </nav>
-      <StatusDot />
-      <button
-        ref={button}
-        type="button"
-        aria-label="Menu"
-        aria-expanded={open}
-        aria-controls="phone-menu"
-        onClick={() => setOpen(!open)}
-        className="grid size-9 shrink-0 place-items-center rounded-ctl text-ink-2 hover:bg-hover hover:text-ink sm:hidden"
-      >
-        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-          <path
-            d={open ? 'M5 5l10 10M15 5L5 15' : 'M3 6h14M3 10h14M3 14h14'}
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-        </svg>
-      </button>
+      <div className={`${pageFor(pathname)} flex h-14 items-center gap-2 sm:gap-4`}>
+        <Link
+          to="/"
+          className="flex shrink-0 items-center gap-2 rounded-ctl transition hover:opacity-80"
+          aria-label="SPHEREx TimeLens home"
+          title="Home"
+        >
+          <Logo size={24} />
+          <span className={`font-medium tracking-tight ${onExplore ? 'hidden sm:inline' : ''}`}>
+            <b className="font-semibold">SPHEREx</b> TimeLens
+          </span>
+        </Link>
+        {onExplore && (
+          <SearchBox key={params.get('q') ?? ''} initial={params.get('q') ?? ''} id="top-search" />
+        )}
+        <span className="flex-1" />
+        <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
+          {links.map((l) => (
+            <NavLink key={l.label} to={l.to} className={navClass}>
+              {l.label}
+            </NavLink>
+          ))}
+        </nav>
+        <StatusDot />
+        <button
+          ref={button}
+          type="button"
+          aria-label="Menu"
+          aria-expanded={open}
+          aria-controls="phone-menu"
+          onClick={() => setOpen(!open)}
+          className="grid -mr-2 size-10 shrink-0 place-items-center rounded-ctl text-ink-2 hover:bg-hover hover:text-ink sm:hidden"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d={open ? 'M5 5l10 10M15 5L5 15' : 'M3 6h14M3 10h14M3 14h14'}
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+      </div>
       {open && (
         <nav
           ref={menu}
           id="phone-menu"
           aria-label="Menu"
-          className="absolute top-full right-2 left-2 z-50 mt-2 flex flex-col gap-1 rounded-panel border border-line-2 bg-bg-2/95 p-2 shadow-xl backdrop-blur-md sm:hidden"
+          className="absolute inset-x-4 top-full z-50 mt-2 flex flex-col gap-1 rounded-panel border border-line-2 bg-bg-2/95 p-2 shadow-xl backdrop-blur-md sm:hidden"
         >
           {links.map((l) => (
             <NavLink

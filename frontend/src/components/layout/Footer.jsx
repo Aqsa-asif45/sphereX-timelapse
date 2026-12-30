@@ -1,40 +1,18 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
+import { pageFor } from '../../lib/ui'
 
-const CREDITS = [
-  'SPHEREx (IRSA/AWS)',
-  'Gaia DR3',
-  'CatWISE2020',
-  'Aladin Lite',
-]
-
-/** Concise footer credits and method link. */
+/** One line on every page: what the data is, and where the full credits are (the Methods page). */
 export default function Footer() {
+  const { pathname } = useLocation()
   return (
-    <footer className="border-t border-line/70 px-4 py-3 text-xs text-ink-3">
-      <div className="mx-auto flex max-w-7xl flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-        <p className="leading-relaxed">
-          <span className="text-ink-2">Data:</span>{' '}
-          {CREDITS.map((c, i) => (
-            <span key={c}>
-              {i > 0 && (
-                <span aria-hidden="true" className="px-1.5 text-line-2">
-                  ·
-                </span>
-              )}
-              {c}
-            </span>
-          ))}
-          <span aria-hidden="true" className="px-1.5 text-line-2">
-            ·
-          </span>
-          <span className="text-ink-2">Real NASA data, nothing simulated</span>
-        </p>
-        <Link
-          to="/about"
-          className="shrink-0 rounded-ctl px-2 py-0.5 text-ink-2 transition hover:bg-hover hover:text-ink"
-        >
-          Methods and credits →
-        </Link>
+    <footer className="border-t border-line/70 text-xs text-ink-2">
+      <div className={`${pageFor(pathname)} flex items-center justify-between gap-4 py-3`}>
+        <p>Real NASA SPHEREx data</p>
+        {pathname !== '/about' && (
+          <Link to="/about" className="shrink-0 rounded-ctl py-1 transition hover:text-ink">
+            Methods and credits <span aria-hidden="true">→</span>
+          </Link>
+        )}
       </div>
     </footer>
   )

@@ -1,7 +1,8 @@
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { Link } from 'react-router'
+import BackLink from '../components/layout/BackLink'
 import { useTitle } from '../hooks/useTitle'
-import { BTN } from '../lib/ui'
+import { BTN, H1, H2, PAGE } from '../lib/ui'
 
 /** Rise into view once while scrolling (Motion honours "reduce motion"). */
 const reveal = {
@@ -65,7 +66,7 @@ function Section({ id, n, title, children }) {
   return (
     <motion.section id={id} {...reveal} className="scroll-mt-20 border-t border-line pt-10">
       <p className="text-xs font-semibold tracking-[0.2em] text-time uppercase">{String(n).padStart(2, '0')}</p>
-      <h2 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
+      <h2 className={`${H2} mt-1`}>{title}</h2>
       <div className="mt-5">{children}</div>
     </motion.section>
   )
@@ -74,13 +75,13 @@ function Section({ id, n, title, children }) {
 /** Methods (HL-3): how TimeLens works, how to read each view, limits, sources and credits. */
 export default function AboutPage() {
   useTitle('Methods and data')
+  const reduced = useReducedMotion()
   return (
-    <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 pb-20">
-      {/* header */}
-      <motion.header {...reveal} className="max-w-3xl">
-        <p className="text-sm text-ink-3">Methods and data</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">How TimeLens works</h1>
-        <p className="mt-4 text-lg text-ink-2">
+    <main id="main" className={`${PAGE} flex-1 pt-4 pb-12 sm:pb-16`}>
+      <BackLink />
+      <motion.header {...reveal} className="mt-3 max-w-3xl">
+        <h1 className={H1}>How TimeLens works</h1>
+        <p className="mt-1.5 text-ink-2">
           Every SPHEREx image of your spot, lined up so you can compare them. Real NASA data, nothing simulated.
         </p>
       </motion.header>
@@ -94,7 +95,7 @@ export default function AboutPage() {
         ))}
       </motion.dl>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-[200px_minmax(0,1fr)]">
+      <div className="mt-8 grid gap-8 sm:mt-12 sm:gap-10 lg:grid-cols-[200px_minmax(0,1fr)]">
         {/* contents */}
         <nav aria-label="On this page" className="lg:sticky lg:top-20 lg:self-start">
           <p className="mb-2 text-xs font-semibold tracking-wide text-ink-3 uppercase">On this page</p>
@@ -103,7 +104,12 @@ export default function AboutPage() {
               <li key={id}>
                 <a
                   href={`#${id}`}
-                  className="block rounded-ctl border border-line px-2.5 py-1 text-sm text-ink-2 hover:border-ctl hover:text-ink lg:border-transparent lg:px-2"
+                  onClick={(e) => {
+                    // scroll without adding a history step, so Back still leaves the page in one press
+                    e.preventDefault()
+                    document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
+                  }}
+                  className="block rounded-ctl border border-line px-3 py-2 text-sm text-ink-2 sm:py-1 hover:border-ctl hover:text-ink lg:border-transparent lg:px-2"
                 >
                   <span className="num mr-1.5 text-ink-3">{i + 1}</span>
                   {label}
@@ -113,7 +119,7 @@ export default function AboutPage() {
           </ol>
         </nav>
 
-        <div className="flex min-w-0 flex-col gap-14">
+        <div className="flex min-w-0 flex-col gap-10 sm:gap-14">
           <Section id="spherex" n={1} title="SPHEREx">
             <p className="max-w-2xl text-ink-2">
               A NASA telescope (launched 2025) that maps the whole sky in infrared about every six months. Its visits show
@@ -179,8 +185,8 @@ export default function AboutPage() {
             <p className="mt-6 text-xs text-ink-3">NASA Space Apps 2026 · Not affiliated with NASA.</p>
           </Section>
 
-          <motion.div {...reveal} className="flex flex-wrap items-center gap-3 rounded-panel border border-line bg-panel p-6">
-            <p className="mr-auto text-lg font-semibold">Ready to look for yourself?</p>
+          <motion.div {...reveal} className="flex flex-wrap items-center gap-3 rounded-panel border border-line bg-panel p-5">
+            <p className="w-full text-lg font-semibold sm:mr-auto sm:w-auto">Ready to look for yourself?</p>
             <Link to="/start" className={BTN.primary}>
               Start exploring <span aria-hidden="true">→</span>
             </Link>

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MotionConfig } from 'motion/react'
-import { MemoryRouter } from 'react-router'
+import { BrowserRouter, MemoryRouter } from 'react-router'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppShell } from './App.jsx'
 import { useGalaxy } from './store/galaxyStore'
@@ -152,6 +152,49 @@ describe('routes', () => {
       await screen.findByRole('heading', { level: 1, name: "Barnard's Star" }),
     ).toBeInTheDocument()
     expect(screen.getByRole('search')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['/explore?q=Vega', '/start'],
+    ['/explore', '/start'],
+    ['/start', '/'],
+    ['/about', '/'],
+    ['/no/such/page', '/'],
+  ])('%s has a Back link; opened directly it leads to %s', async (path, to) => {
+    renderAt(path)
+    expect(await screen.findByRole('link', { name: /^←? ?Back$|Back to Home/ })).toHaveAttribute('href', to)
+  })
+
+  it('Back leaves the star in one press, however often the view was changed', async () => {
+    window.history.replaceState(null, '', '/start?slide=3')
+    try {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      render(
+        <QueryClientProvider client={client}>
+          <MotionConfig reducedMotion="always">
+            <BrowserRouter>
+              <AppShell />
+            </BrowserRouter>
+          </MotionConfig>
+        </QueryClientProvider>,
+      )
+      expect(await screen.findByText('3 of 7')).toBeInTheDocument()
+      fireEvent.click(await screen.findByRole('link', { name: /Blink Barnard's Star/ }))
+      expect(await screen.findByRole('heading', { level: 1, name: "Barnard's Star" })).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('tab', { name: 'Sky' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Movers' }))
+      fireEvent.click(screen.getByRole('link', { name: 'Back' }))
+      expect(await screen.findByText('3 of 7')).toBeInTheDocument() // the slide you left, not the first one
+    } finally {
+      window.history.replaceState(null, '', '/')
+    }
+  })
+
+  it('the footer is one line with the way to the credits, not a second list of links', async () => {
+    renderAt('/start')
+    const footer = await screen.findByRole('contentinfo')
+    expect(footer).toHaveTextContent(/^Real NASA SPHEREx dataMethods and credits →$/)
+    expect(within(footer).getAllByRole('link')).toHaveLength(1)
   })
 
   it('opens Methods', async () => {

@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { PIXEL_ARCSEC, plural } from '../../lib/astro'
 import { REVIEWS, describe, gaiaVerdict, why } from '../../lib/movers'
 import { download } from '../../lib/photometry'
-import { BTN } from '../../lib/ui'
+import { BTN, FIELD, TOOL_ON } from '../../lib/ui'
 
-const btn = 'rounded-ctl border border-ctl px-3 py-1 text-sm text-ink hover:bg-hover disabled:opacity-40'
+const btn = BTN.tool
 const TONE = { ok: 'border-ok/50 text-ok', warn: 'border-time/60 text-time', hot: 'border-[#ff5cf0]/60 text-[#ff8cf5]', mute: 'border-line-2 text-ink-3' }
-const sel = 'rounded-ctl border border-ctl bg-raised px-2 py-1 text-sm text-ink'
+const sel = FIELD
 
 function Chip({ c }) {
   const g = gaiaVerdict(c)
@@ -54,12 +54,12 @@ export default function MoversPanel(p) {
   return (
     <div className="flex flex-col gap-3" data-testid="movers">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={p.onRun} disabled={p.finding || !p.canRun} className="rounded-ctl bg-time px-3 py-1.5 text-sm font-medium text-bg hover:brightness-110 disabled:opacity-50">
+        <button type="button" onClick={p.onRun} disabled={p.finding || !p.canRun} className={BTN.primary}>
           {p.finding ? 'Looking…' : p.cands ? 'Look again' : 'Find moving things'}
         </button>
-        <span className="min-w-0 flex-1 text-xs text-ink-3">{p.runNote}</span>
-        <button type="button" aria-pressed={p.marking} onClick={() => p.setMarking(!p.marking)} className={`${btn} ${p.marking ? 'border-focus bg-focus/15' : ''}`}>
-          {p.marking ? 'Now click the image…' : 'I spotted something'}
+        <span className="basis-full text-xs text-ink-3 sm:min-w-0 sm:flex-1 sm:basis-0">{p.runNote}</span>
+        <button type="button" aria-pressed={p.marking} onClick={() => p.setMarking(!p.marking)} className={`${btn} ${p.marking ? TOOL_ON : ''}`}>
+          {p.marking ? 'Now choose a spot on the image…' : 'I spotted something'}
         </button>
         <button type="button" className={btn} onClick={() => exportAs('csv')} disabled={!auto.length && !p.yours.length}>
           CSV
@@ -185,7 +185,7 @@ export default function MoversPanel(p) {
                 Note
                 <textarea
                   rows={2}
-                  className="rounded-ctl border border-ctl bg-bg-2 px-2 py-1 text-sm text-ink"
+                  className={FIELD}
                   placeholder="What did you see?"
                   value={p.reviewOf(picked).note}
                   onChange={(e) => p.setReview(picked, { note: e.target.value })}

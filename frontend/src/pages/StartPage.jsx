@@ -1,28 +1,27 @@
 import { useReducedMotion } from 'motion/react'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import SkyBackdrop from '../components/home/SkyBackdrop'
 import { useBackdrop } from '../store/backdropStore'
 import SkyGlobe from '../components/home/SkyGlobe'
 import StarPreview from '../components/home/StarPreview'
 import TargetCards from '../components/home/TargetCards'
 import TargetPreview from '../components/home/TargetPreview'
+import BackLink from '../components/layout/BackLink'
 import SearchBox from '../components/search/SearchBox'
 import { useTitle } from '../hooks/useTitle'
+import { BTN, H1, H2, PAGE } from '../lib/ui'
 
 const explore = (q, extra = '') => `/explore?q=${encodeURIComponent(q)}${extra}`
 
-const cta =
-  'inline-flex items-center gap-2 self-start rounded-full bg-time px-5 py-2.5 font-semibold text-bg hover:brightness-110'
-
 function Feature({ title, children, action, to, preview }) {
   return (
-    <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+    <div className="grid items-center gap-6 sm:gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
       <div className="flex flex-col gap-4">
-        <h2 className="text-3xl font-semibold tracking-tight">{title}</h2>
-        <div className="flex max-w-xl flex-col gap-3 text-lg text-ink-2">{children}</div>
+        <h2 className={H2}>{title}</h2>
+        <div className="flex max-w-xl flex-col gap-3 text-ink-2 sm:text-lg">{children}</div>
         {action && (
-          <Link to={to} className={cta}>
+          <Link to={to} className={`${BTN.primary} self-start`}>
             {action} <span aria-hidden="true">→</span>
           </Link>
         )}
@@ -141,8 +140,38 @@ const SLIDES = [
 export default function StartPage() {
   useTitle('Start')
   const track = useRef(null)
-  const [index, setIndex] = useState(0)
+  const tabs = useRef(null)
+  const { search } = useLocation()
+  const [index, setIndex] = useState(() => {
+    const n = Number(new URLSearchParams(search).get('slide')) // 1-based in the address
+    return Number.isInteger(n) && n >= 1 && n <= SLIDES.length ? n - 1 : 0
+  })
+  const first = useRef(index)
+  const [height, setHeight] = useState(undefined)
   const reduced = useReducedMotion()
+
+  useLayoutEffect(() => {
+    const el = track.current
+    if (el && first.current) el.scrollLeft = first.current * el.clientWidth
+  }, [])
+
+  // keep the slide in the address, so Back from a star returns to it (no extra history step, no re-render)
+  useEffect(() => {
+    if (window.location.pathname !== '/start') return
+    window.history.replaceState(window.history.state, '', index ? `/start?slide=${index + 1}` : '/start')
+  }, [index])
+
+  // the row is as tall as the slide on show, not the tallest one; the chosen tab stays in sight on phones
+  useEffect(() => {
+    const row = tabs.current
+    const tab = row?.children[index]
+    if (tab) row.scrollTo?.({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' })
+    const slide = track.current?.children[index]?.firstElementChild
+    if (!slide || typeof ResizeObserver === 'undefined') return undefined
+    const ro = new ResizeObserver(() => setHeight(slide.offsetHeight))
+    ro.observe(slide)
+    return () => ro.disconnect()
+  }, [index, reduced])
 
   const go = useCallback(
     (i) => {
@@ -197,18 +226,19 @@ export default function StartPage() {
         aria-roledescription="carousel"
         aria-labelledby="start-h"
         onKeyDown={onKey}
-        className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 pt-8 pb-12"
+        className={`${PAGE} flex flex-1 flex-col gap-4 pt-3 pb-8 sm:gap-5 sm:pb-12`}
       >
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <BackLink />
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
           <div>
-            <h1 id="start-h" className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 id="start-h" className={H1}>
               Start your experience
             </h1>
             <p className="mt-1.5 text-ink-2">
-              Seven ways into the SPHEREx sky. Use the arrow keys or swipe.
+              Seven ways into the SPHEREx sky.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 max-sm:hidden">
             <button
               type="button"
               className={arrow}
@@ -233,7 +263,12 @@ export default function StartPage() {
           </div>
         </div>
 
-        <div role="tablist" aria-label="Features" className="flex flex-wrap gap-2">
+        <div
+          ref={tabs}
+          role="tablist"
+          aria-label="Features"
+          className="relative -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
+        >
           {SLIDES.map((s, i) => (
             <button
               key={s.title}
@@ -242,7 +277,7 @@ export default function StartPage() {
               aria-selected={i === index}
               aria-controls={`slide-${i}`}
               onClick={() => go(i)}
-              className={`rounded-full border px-3 py-1 text-sm ${
+              className={`shrink-0 rounded-full border px-3.5 py-2 text-sm sm:px-3 sm:py-1 ${
                 i === index
                   ? 'border-focus bg-focus/15 text-ink'
                   : 'border-line-2 bg-bg-2/60 text-ink-2 hover:text-ink'
@@ -255,7 +290,8 @@ export default function StartPage() {
 
         <div
           ref={track}
-          className="flex items-start snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={{ height }}
+          className="flex items-start snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {SLIDES.map((s, i) => (
             <div
@@ -267,7 +303,7 @@ export default function StartPage() {
               inert={i !== index}
               className="w-full shrink-0 snap-start snap-always px-px"
             >
-              <div className="flex min-h-[min(62vh,600px)] flex-col justify-center rounded-panel border border-line-2 bg-bg-2/80 p-5 backdrop-blur-md sm:p-8 [&>section]:border-t-0 [&>section]:pt-0">
+              <div className="flex flex-col justify-center rounded-panel border border-line-2 bg-bg-2/80 p-4 sm:min-h-[min(62vh,600px)] backdrop-blur-md sm:p-8 [&>section]:border-t-0 [&>section]:pt-0">
                 {s.body}
               </div>
             </div>

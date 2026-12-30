@@ -21,13 +21,14 @@ export default function StatusDot() {
   const word = WORD[state === 'ok' ? (irsa === false ? 'backup' : 'live') : state]
   return (
     <span
-      className="flex items-center gap-2 rounded-full border border-white/10 px-2.5 py-1 text-xs text-ink-2"
+      className="flex shrink-0 items-center gap-2 rounded-full border-white/10 px-1 py-1 text-xs sm:border sm:px-2.5 text-ink-2"
       title={text}
       data-testid="status-dot"
       data-state={state}
     >
       <span aria-hidden="true" className={`h-2 w-2 rounded-full ${colour}`} />
-      <span aria-hidden="true">
+      {/* phones: room is short, so the word shows only when something is wrong */}
+      <span aria-hidden="true" className={state === 'ok' && irsa ? 'hidden sm:inline' : ''}>
         {word}
       </span>
       <span className="sr-only" role="status">

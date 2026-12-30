@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { FRAMES, aladinLib, createSky, setSkyMode } from '../../lib/sky'
 import { SKY_TARGETS, fmtRaDec } from '../../lib/targets'
+import { BTN, H2, TOOL_ON } from '../../lib/ui'
 import { rise, stagger, inView } from './motion'
 
-const btn = (on) =>
-  `rounded-ctl border px-3 py-1.5 text-sm ${on ? 'border-focus bg-focus/15 text-ink' : 'border-ctl text-ink-2 hover:bg-hover hover:text-ink'}`
+const btn = (on) => `${BTN.tool} ${on ? TOOL_ON : ''}`
 
 /**
  * The whole sky as SPHEREx sees it: NASA's DR1 all-sky map on a draggable globe (Aladin Lite).
@@ -107,18 +107,18 @@ export default function SkyGlobe() {
     >
       <motion.div variants={rise} className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="sky-h" className="text-2xl font-medium tracking-tight">
+          <h2 id="sky-h" className={H2}>
             The whole sky, as SPHEREx sees it
           </h2>
           <p className="mt-1.5 max-w-2xl text-ink-2">
-            NASA’s SPHEREx DR1 all-sky map. Drag to look around, scroll to zoom, and click a target to open its
+            NASA’s SPHEREx DR1 all-sky map. Drag to look around, scroll or pinch to zoom, and choose a target to open its
             images.
           </p>
         </div>
         <span className="rounded-full border border-ok/40 px-2.5 py-0.5 text-xs text-ok">Real SPHEREx data</span>
       </motion.div>
 
-      <div className="relative h-[64vh] min-h-80 overflow-hidden rounded-panel border border-line bg-bg md:h-[min(72vh,680px)]">
+      <div className="relative h-[48vh] min-h-72 overflow-hidden rounded-panel border border-line bg-bg md:h-[min(72vh,680px)]">
         {/* explicit size: Aladin repositions its container, so inset alone would collapse it */}
         <div
           ref={box}
@@ -153,7 +153,7 @@ export default function SkyGlobe() {
               <button
                 type="button"
                 onClick={() => open(t.name)}
-                className="mt-1.5 justify-self-start rounded-ctl bg-time px-3 py-1.5 font-medium text-bg hover:brightness-110"
+                className={`${BTN.primary} mt-1.5 justify-self-start`}
               >
                 Explore its images
               </button>

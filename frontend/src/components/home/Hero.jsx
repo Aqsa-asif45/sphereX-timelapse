@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { Link } from 'react-router'
 import { zoomOnClick } from '../../store/galaxyStore'
 import { useIntro } from '../../store/introStore'
-import { BTN } from '../../lib/ui'
+import { BTN, PAGE } from '../../lib/ui'
 import { rise, stagger } from './motion'
 import { useBackdrop } from '../../store/backdropStore'
 import BackdropSwitch from './BackdropSwitch'
@@ -28,7 +28,7 @@ export default function Hero() {
         initial="hidden"
         animate="show"
         variants={stagger}
-        className="mx-auto flex w-full max-w-7xl flex-col items-start gap-6 px-4 pt-36 pb-24"
+        className={`${PAGE} flex flex-col items-start gap-5 pt-24 pb-32 sm:gap-6 sm:pt-36`}
       >
         <motion.p variants={rise} className="text-sm text-ink-2">
           NASA Space Apps 2026 · Planet X &amp; SPHEREx
@@ -44,23 +44,23 @@ export default function Hero() {
           infrared light. TimeLens lines up every visit to the spot you choose and plays them in
           order.
         </motion.p>
-        <motion.div variants={rise} className="flex flex-wrap items-center gap-3">
+        <motion.div variants={rise} className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
           <Link
             to="/start"
             onClick={zoomOnClick('/start')}
-            className="inline-flex items-center gap-2 rounded-full bg-time px-7 py-3.5 text-base font-semibold text-bg shadow-[0_0_40px_-8px] shadow-time/60 transition hover:brightness-110"
+            className={`${BTN.primary} px-7! py-3.5! text-base! shadow-[0_0_40px_-8px] shadow-time/60`}
           >
             Start your experience
             <span aria-hidden="true">→</span>
           </Link>
-          <button type="button" onClick={() => useIntro.getState().show()} className={`${BTN.secondary} px-6 py-3.5 text-base`}>
+          <button type="button" onClick={() => useIntro.getState().show()} className={`${BTN.secondary} px-7! py-3.5! text-base!`}>
             <span aria-hidden="true">▶</span>
             Watch Nova’s intro
           </button>
         </motion.div>
       </motion.div>
 
-      <BackdropSwitch className="absolute right-4 bottom-8" />
+      <BackdropSwitch className="absolute right-4 bottom-6 sm:right-6 sm:bottom-8" />
     </section>
   )
 }

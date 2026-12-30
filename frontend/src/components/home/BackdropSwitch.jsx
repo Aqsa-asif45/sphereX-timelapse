@@ -21,7 +21,7 @@ export default function BackdropSwitch({ className = '' }) {
             type="button"
             aria-pressed={mode === m}
             onClick={() => setMode(m)}
-            className={`rounded-full px-3 py-1 transition ${mode === m ? 'bg-white/15 text-ink' : 'text-ink-3 hover:text-ink'}`}
+            className={`rounded-full px-3 py-1.5 transition sm:py-1 ${mode === m ? 'bg-white/15 text-ink' : 'text-ink-3 hover:text-ink'}`}
           >
             {label}
           </button>

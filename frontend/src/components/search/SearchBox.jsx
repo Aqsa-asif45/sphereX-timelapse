@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import * as api from '../../lib/api'
+import { BTN } from '../../lib/ui'
 
 /**
  * Search by star name or coordinates; suggests the five challenge targets. Submitting opens Explore.
@@ -26,7 +27,7 @@ export default function SearchBox({ initial = '', big = false, id = 'search' }) 
     <form
       role="search"
       onSubmit={submit}
-      className={`flex w-full min-w-0 gap-2 ${big ? 'max-w-xl' : 'max-w-md'}`}
+      className={`flex w-full min-w-0 gap-2 ${big ? 'max-w-xl flex-col sm:flex-row' : 'max-w-md'}`}
     >
       <label htmlFor={id} className="sr-only">
         Star name or sky coordinates
@@ -36,10 +37,10 @@ export default function SearchBox({ initial = '', big = false, id = 'search' }) 
         list={`${id}-targets`}
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="A star name, or coordinates like 08h55m10.8s −07d14m42s"
+        placeholder={big ? 'Star name or coordinates' : 'Search a star'}
         autoComplete="off"
         spellCheck={false}
-        className={`min-w-0 flex-1 rounded-ctl border border-ctl bg-bg-2 px-3 text-ink placeholder:text-ink-3 ${big ? 'py-3 text-base' : 'py-1.5 text-sm'}`}
+        className={`min-w-0 rounded-full border border-ctl bg-bg-2 px-4 text-base text-ink placeholder:text-ink-3 ${big ? 'py-3 sm:flex-1' : 'flex-1 py-1.5 sm:text-sm'}`}
       />
       <datalist id={`${id}-targets`}>
         {(targets.data ?? []).map((t) => (
@@ -48,7 +49,7 @@ export default function SearchBox({ initial = '', big = false, id = 'search' }) 
       </datalist>
       <button
         type="submit"
-        className={`rounded-ctl bg-time font-medium text-bg hover:brightness-110 ${big ? 'px-5 py-3' : 'px-3 py-1.5 text-sm'}`}
+        className={`${BTN.primary} ${big ? 'py-3! text-base!' : 'px-4!'}`}
       >
         {big ? 'Explore the sky' : 'Go'}
       </button>
