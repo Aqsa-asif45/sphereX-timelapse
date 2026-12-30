@@ -164,6 +164,9 @@ describe('routes', () => {
     expect(await screen.findByText('Vega')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Methods' })).not.toBeInTheDocument()
     expect(screen.queryByText(/Methods and credits/)).not.toBeInTheDocument()
+    // the picture alone: no modes, overlays or details, and a way to the full view
+    expect(screen.queryByRole('button', { name: /details/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Open in TimeLens/ })).toHaveAttribute('href', '/explore?q=Vega')
   })
 
   it('opens the /start features page with the glass top bar', async () => {

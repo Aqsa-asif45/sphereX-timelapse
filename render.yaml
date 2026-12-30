@@ -1,0 +1,7 @@
+# Render Blueprint: New > Blueprint > pick this repository. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: spherex-timelens
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health

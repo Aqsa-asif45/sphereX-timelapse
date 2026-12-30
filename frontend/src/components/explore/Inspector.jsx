@@ -55,7 +55,7 @@ function Stats({ items }) {
   const shown = items.filter(Boolean)
   if (!shown.length) return null
   return (
-    <dl className="grid grid-cols-[repeat(auto-fit,minmax(66px,1fr))] gap-2">
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] gap-2">
       {shown.map(([k, v]) => (
         <div key={k} className="rounded-ctl border border-line bg-bg-2 px-2.5 py-1.5">
           <dt className="text-[11px] text-ink-3">{k}</dt>
@@ -155,7 +155,7 @@ function InspectorBody(p) {
           {moves > 0 && <Note>The amber ring shows where it should be on each date.</Note>}
           {t.in_gaia === false && (
             <Note tone="warn">
-              Not in Gaia: brown dwarfs are too faint in visible light. Nearby Gaia stars still
+              Not in Gaia: this brown dwarf is too faint in visible light. Nearby Gaia stars still
               show.
             </Note>
           )}

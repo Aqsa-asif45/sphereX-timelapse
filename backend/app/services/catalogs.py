@@ -11,11 +11,11 @@ Results are cached on disk, so a field that worked once keeps working offline.
 import csv
 import hashlib
 import io
-import json
 
 import httpx
 
 from ..config import TAP_URL, settings
+from .diskcache import load_json, save_json
 
 ESA_TAP = "https://gea.esac.esa.int/tap-server/tap/sync"
 # NOIRLab Astro Data Lab keeps copies of Gaia DR3 (gaia_dr3.gaia_source) and CatWISE2020 (catwise2020.main).
@@ -162,10 +162,9 @@ async def catalog(client: httpx.AsyncClient, cat: str, ra: float, dec: float, r:
     """Stars within r degrees of (ra, dec). Raises CatalogError when no service answers."""
     raw = f"{CACHE_VERSION}|{cat}|{ra:.5f}|{dec:.5f}|{r:.4f}"
     path = settings.cache_dir / "catalogs" / (hashlib.sha1(raw.encode()).hexdigest() + ".json")
-    if path.exists():
-        return {**json.loads(path.read_text()), "from_cache": True}
+    if saved := await load_json(path):
+        return {**saved, "from_cache": True}
     out = await (gaia if cat == "gaia" else catwise)(client, ra, dec, r)
     out["count"] = len(out["rows"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(out))
+    await save_json(path, out)
     return {**out, "from_cache": False}

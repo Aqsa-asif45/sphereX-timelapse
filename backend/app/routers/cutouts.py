@@ -8,6 +8,7 @@ Batch record format (little-endian), one per image, in the order they finish:
 """
 
 import asyncio
+import logging
 import struct
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -19,6 +20,8 @@ from ..services.cutouts import get_cutout
 from ..services.fitsio import FileReadError
 
 router = APIRouter(tags=["cutouts"])
+
+log = logging.getLogger("uvicorn.error")
 
 MAX_BODY = 100_000  # bytes; 400 ids fit easily
 
@@ -80,6 +83,9 @@ async def cutout_batch(request: Request) -> StreamingResponse:
                     client, s3, key, req.ra, req.dec, req.n, req.scale, req.flags, req.variance
                 )
             except (ValueError, FileReadError):
+                return key, None
+            except Exception:  # noqa: BLE001 (one odd file must not end the stream for all the others)
+                log.exception("Cutout failed: %s", key)
                 return key, None
 
     async def records():

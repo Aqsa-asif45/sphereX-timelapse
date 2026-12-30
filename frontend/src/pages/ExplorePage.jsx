@@ -144,13 +144,16 @@ function readoutFor(hit, { scenes, images, center, n, quality, flagNames }) {
   )
 }
 
-/** The TimeLens workspace (Phases 6–8: Sky and Time modes, overlays and details). */
-export default function ExplorePage() {
+/**
+ * The TimeLens workspace (Phases 6–8: Sky and Time modes, overlays and details).
+ * With `embed` (the /embed page) only the picture shows, for iframes on other sites.
+ */
+export default function ExplorePage({ embed = false }) {
   const [p, set] = useExploreParams()
   const { search } = useLocation()
   useEffect(() => {
-    if (p.q) save(KEYS.lastExplore, search, 'session')
-  }, [p.q, search])
+    if (p.q && !embed) save(KEYS.lastExplore, search, 'session')
+  }, [p.q, search, embed])
   useTitle(p.q || 'Explore')
   const target = useTarget(p.q)
   const t = Number.isFinite(target.data?.ra) ? target.data : null // ignore an answer without a position
@@ -461,7 +464,7 @@ export default function ExplorePage() {
           }
         />
         <LoadProgress loaded={cut.loaded} failed={cut.failed} total={cut.total} secondsLeft={cut.secondsLeft} error={cut.error} onRetry={cut.retry} />
-        <section aria-label="Dock" className="flex flex-col gap-3 rounded-panel border border-line bg-panel p-3">
+        {!embed && <section aria-label="Dock" className="flex flex-col gap-3 rounded-panel border border-line bg-panel p-3">
           {p.mode === 'sky' && (
             <p className="text-sm text-ink-2">
               The deepest picture of this patch: {plural(frames.length, 'exposure')} from {plural(nv, 'visit')} added together, so faint things show
@@ -544,10 +547,29 @@ export default function ExplorePage() {
             />
           )}
           {obs.notes.length > 0 && <p className="text-xs text-ink-3">{obs.notes.join(' · ')}</p>}
-        </section>
+        </section>}
       </>
     )
   }
+
+  if (embed)
+    return (
+      <main id="main" className="flex min-h-dvh w-full flex-1 flex-col gap-2 p-2">
+        {body}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-ink-3">
+          {p.q && <span className="text-sm font-medium text-ink">{t?.name ?? p.q}</span>}
+          {seqLen > 1 && frames.length > 0 && (
+            <button type="button" className={BTN.small} onClick={useExploreStore.getState().togglePlay}>
+              {playing ? 'Pause' : 'Play'}
+            </button>
+          )}
+          <span>Data: NASA SPHEREx (IRSA)</span>
+          <Link to={`/explore${search}`} target="_blank" className={`${BTN.small} ml-auto`}>
+            Open in TimeLens <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      </main>
+    )
 
   const loadedAll = cut.total > 0 && cut.loaded + cut.failed >= cut.total
   const flagsNote = overlays.bad && quality && cut.total ? (loadedAll ? null : `loading flags… ${cut.loaded} of ${cut.total}`) : null

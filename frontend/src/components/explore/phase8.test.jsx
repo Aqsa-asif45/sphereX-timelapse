@@ -135,7 +135,7 @@ describe('Details panel (OV-6, OV-7)', () => {
       expect(screen.getByRole('heading', { name: h })).toBeInTheDocument()
     }
     expect(screen.getByTestId('details').dataset.layout).toBe('side')
-    expect(screen.getByText(/Not in Gaia: brown dwarfs are too faint/)).toBeInTheDocument()
+    expect(screen.getByText(/Not in Gaia: this brown dwarf is too faint/)).toBeInTheDocument()
     expect(screen.getByText(/SOURCE · 1\/1/)).toBeInTheDocument()
     expect(screen.getByText('1.900 µm ± 0.020')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Original FITS/ })).toHaveAttribute(

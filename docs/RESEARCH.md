@@ -83,4 +83,4 @@ Root: `https://irsa.ipac.caltech.edu/data/hips/SPHEREx/spherex_allsky_cube` (pro
 - WCS-WAVE is ~1 nm; quote CWAVE/CBAND for science wavelengths.
 - Combining QR2 with DR1/QR3 needs the Flux Corrections product; avoided by the one-release-per-week rule.
 - The app's photometry is a 1.6-pixel aperture without aperture correction: it is not total flux (to label or correct).
-- Brown dwarfs (WISE 0855, ε Indi B) are not in Gaia; Gaia cannot confirm them.
+- WISE 0855 is not in Gaia, so Gaia cannot confirm it. ε Indi B is in Gaia DR3 (G = 18.0, 4.68″/yr).

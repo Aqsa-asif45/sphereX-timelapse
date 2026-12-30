@@ -37,7 +37,7 @@ warm:     cd backend ; .venv/Scripts/python -m app.cli warm   # pre-build the 5 
 - Spectral WCS (alt key W): drop the celestial SIP terms before using it. WCS-WAVE is visual (~1 nm); CWAVE/CBAND for science.
 - DR1/QR3 FLAGS are RICE_1 tile-compressed; bit names are in `MSKNnnnn` header cards.
 - HiPS PNGs and the all-sky cube are for visualisation and overview, never for time-domain comparison or measurements.
-- Brown dwarfs (WISE 0855, Epsilon Indi B) are not stars and are not in Gaia: say so.
+- Brown dwarfs (WISE 0855, Epsilon Indi B) are not stars: say so. WISE 0855 is not in Gaia; Epsilon Indi B is (Gaia DR3).
 - Candidates are evidence, never discoveries.
 - Changing how cutouts are made: bump `CUTOUT_VERSION` (and `previews.VERSION`), then re-run `warm`.
 

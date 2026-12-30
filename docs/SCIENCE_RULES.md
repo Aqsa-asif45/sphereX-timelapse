@@ -8,7 +8,7 @@ These rules make SPHEREx TimeLens trustworthy. Every phase is reviewed against t
 4. **Wavelength:** use the spectral WCS (key W) with the sky's SIP terms removed. WCS-WAVE is display accuracy (~1 nm).
 5. **Flags:** DR1/QR3 FLAGS are RICE_1 compressed; read bit names from the file's `MSKNnnnn` cards.
 6. **All-sky pictures (HiPS) are for looking only**, never for time comparison or measurement.
-7. **Brown dwarfs** (WISE 0855, Epsilon Indi B) are not stars and are not in Gaia: say so on screen.
+7. **Brown dwarfs** (WISE 0855, Epsilon Indi B) are not stars: say so on screen. WISE 0855 is not in Gaia (too faint in visible light); Epsilon Indi B is (Gaia DR3: 4.68″/yr).
 8. **Candidates are evidence, never discoveries.** "Not in Gaia" means "worth a closer look", never "new".
 9. **Photometry limit:** the 1.6-pixel aperture has no aperture correction, so it is not total flux. Say so on the Methods page.
 10. **Molecule markers** say "would absorb here", never "detected".

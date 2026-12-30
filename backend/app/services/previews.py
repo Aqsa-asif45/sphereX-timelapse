@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 
 from ..config import PIXEL_ARCSEC, REF_MJD, settings
 from .cutouts import get_cutout
+from .diskcache import save_bytes
 from .frames import position_at, search
 from .resolver import resolve
 from .targets import BY_SLUG
@@ -132,9 +133,7 @@ async def build(client, sem, slug: str) -> bytes:
         raise RuntimeError("no images for this target yet")
     buf = io.BytesIO()
     images[0].save(buf, format="GIF", save_all=True, append_images=images[1:], duration=700, loop=0)
-    path = preview_path(slug)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(buf.getvalue())
+    await save_bytes(preview_path(slug), buf.getvalue())
     return buf.getvalue()
 
 

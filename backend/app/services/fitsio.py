@@ -14,7 +14,6 @@ import asyncio
 import base64
 import hashlib
 import io
-import json
 import re
 import warnings
 from functools import lru_cache
@@ -28,6 +27,7 @@ from astropy.wcs import WCS, FITSFixedWarning
 
 from ..config import NPIX, S3_URL, settings
 from .archive import KEY_RE
+from .diskcache import load_json, save_json
 
 # Astropy prints an "Inconsistent SIP" note for every wavelength WCS we build. We remove those SIP
 # terms on purpose (science rule 4), so the note is noise; real warnings still show.
@@ -39,6 +39,11 @@ BLOCK = 2880  # FITS files are made of 2880-byte blocks
 HEAD_BYTES = BLOCK * 12  # enough for the PRIMARY + IMAGE headers seen so far (IMAGE data starts near 26 KB)
 TAIL_BYTES = BLOCK * 10  # the WCS-WAVE table sits in the last few blocks
 CACHE_VERSION = "h1"
+
+
+# Give up on a silent connection after 20 s and retry: stalled ones were seen holding every slot for a minute.
+# (This is silence, not total time; waiting for a free slot in the pool may take longer.)
+READ_TIMEOUT = httpx.Timeout(20, connect=10, pool=60)
 
 
 class FileReadError(RuntimeError):
@@ -59,7 +64,7 @@ async def read_range(client: httpx.AsyncClient, sem: asyncio.Semaphore, key: str
         for attempt in range(4):
             try:
                 net_stats["requests"] += 1
-                r = await client.get(S3_URL + key, headers={"Range": rng}, timeout=60)
+                r = await client.get(S3_URL + key, headers={"Range": rng}, timeout=READ_TIMEOUT)
                 if r.status_code in (403, 404):
                     net_stats["not_found"] += 1
                     raise NotOnAws(f"Not on AWS: {key}")
@@ -93,8 +98,8 @@ async def file_header(client: httpx.AsyncClient, sem: asyncio.Semaphore, key: st
     if not KEY_RE.match(key):
         raise ValueError(f"Not a SPHEREx spectral image: {key}")
     path = _cache_file(key)
-    if path.exists():
-        return json.loads(path.read_text())
+    if saved := await load_json(path):
+        return saved
 
     head, size = await read_range(client, sem, key, f"bytes=0-{HEAD_BYTES - 1}")
     image_at = _header_end(head, 0)  # the IMAGE header follows the PRIMARY header
@@ -120,8 +125,7 @@ async def file_header(client: httpx.AsyncClient, sem: asyncio.Semaphore, key: st
         "size": size,
         "wave_hdu": base64.b64encode(tail[wave_at:]).decode(),
     }
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(info))
+    await save_json(path, info)
     return info
 
 
@@ -185,8 +189,8 @@ def _flag_names(h: fits.Header) -> dict[str, str]:
 async def hdu_layout(client, sem, key: str) -> dict:
     """Where the FLAGS and VARIANCE data start, how FLAGS are stored, and the flag bit names (cached)."""
     path = settings.cache_dir / "layout" / (hashlib.sha1(f"{CACHE_VERSION}|{key}".encode()).hexdigest() + ".json")
-    if path.exists():
-        return json.loads(path.read_text())
+    if saved := await load_json(path):
+        return saved
     info = await file_header(client, sem, key)
     fh, fdata = await _header_at(client, sem, key, info["data_start"] + _padded(IMAGE_BYTES))
     if fh.get("EXTNAME") != "FLAGS":
@@ -207,8 +211,7 @@ async def hdu_layout(client, sem, key: str) -> dict:
             "bytepix": fh.get("ZVAL2", 4),
         }
     layout = {"flags": flags, "variance": {"data_start": vdata}}
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(layout))
+    await save_json(path, layout)
     return layout
 
 

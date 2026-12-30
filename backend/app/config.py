@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     max_exposures: int = 400
     cache_dir: Path = DATA_DIR / "cache"
     no_search_cache: bool = False
+    # for a public server (the Docker image sets both); 0 = no limit
+    cache_max_mb: int = 0  # the oldest cached files are deleted above this size
+    rate_limit_per_min: int = 0  # searches, image batches and lookups per visitor per minute
+    # the built website; served by this server when the folder exists
+    frontend_dist: Path = BACKEND_DIR.parent / "frontend" / "dist"
 
     @property
     def cors_origin_list(self) -> list[str]:

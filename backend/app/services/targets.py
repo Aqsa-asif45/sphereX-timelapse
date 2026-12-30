@@ -1,7 +1,8 @@
 """The five challenge targets.
 
 Positions and motions were checked against Gaia DR3 (ESA) and CatWISE2020 (IRSA) for the old site.
-Two of them are brown dwarfs: they are not stars and are not in Gaia, and we say so.
+Two of them are brown dwarfs: they are not stars, and we say so. Epsilon Indi B is in
+Gaia DR3 (G = 18.0, 4.68″/yr); WISE 0855 is too faint for Gaia.
 """
 
 import re
@@ -61,7 +62,7 @@ TARGETS: list[Target] = [
         pmra=3966.7,
         pmdec=-2536.2,
         pm_source="Epsilon Indi A, Gaia DR3 (B shares its motion within a few %)",
-        in_gaia=False,
+        in_gaia=True,
     ),
     Target(
         slug="wise-0855",

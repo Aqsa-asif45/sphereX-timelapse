@@ -132,7 +132,8 @@ function drawScene(x, scene, n, scale, { contrast, stretch, smooth }) {
 
 /**
  * The hover read-out. It keeps its own state, so moving the pointer re-renders only this line, not the
- * canvas. Its ref is the setter for the pixel under the pointer.
+ * canvas. Its ref is the setter for the pixel under the pointer. It sits under the picture, never on it, so
+ * the bottom of the image, the scale bar and the compass stay visible; its height is kept for two lines.
  */
 function Readout({ ref, describe }) {
   const [hit, setHit] = useState(null)
@@ -140,7 +141,7 @@ function Readout({ ref, describe }) {
   const body = hit ? describe?.(hit) : null
   return (
     <div
-      className="pointer-events-none absolute bottom-2 left-1/2 max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-ctl border border-line-2 bg-bg-2/90 px-2.5 py-1.5 font-mono text-[11px] leading-snug text-ink-2"
+      className="flex min-h-[2lh] flex-wrap content-start gap-x-4 font-mono text-[11px] leading-snug text-ink-2"
       aria-hidden="true"
       data-testid="readout"
     >
@@ -315,9 +316,9 @@ export default function Viewer(p) {
             Fit
           </button>
         </div>
-        {p.describe && <Readout ref={readout} describe={p.describe} />}
         {p.children}
       </div>
+      {p.describe && <Readout ref={readout} describe={p.describe} />}
       {p.caption && <figcaption className="text-sm text-ink-2">{p.caption}</figcaption>}
     </figure>
   )

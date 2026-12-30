@@ -1,0 +1,12 @@
+**
+!backend/app
+!backend/data
+!backend/requirements.txt
+!backend/constraints.txt
+!frontend
+backend/data/cache
+frontend/node_modules
+frontend/dist
+**/__pycache__
+**/.env
+**/.env.*

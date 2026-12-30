@@ -11,6 +11,11 @@ from ..config import DATA_DIR, settings
 PREBUILT = DATA_DIR / "prebuilt"
 
 
+def prebuilt_names() -> frozenset[str]:
+    """The pre-built files, as paths relative to the cache folder: these are never pruned."""
+    return frozenset(p.relative_to(PREBUILT).as_posix() for p in PREBUILT.rglob("*") if p.is_file())
+
+
 def seed_cache() -> int:
     """Copy pre-built files that are not in the cache yet. Returns how many were copied."""
     if not PREBUILT.is_dir():

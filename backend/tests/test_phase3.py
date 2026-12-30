@@ -204,4 +204,5 @@ def test_bad_bodies_are_refused():
         assert c.post("/api/cutouts/batch", json={"ids": "not a list", "ra": 1, "dec": 0, "n": 39}).status_code == 422
         assert c.post("/api/cutouts/batch", content=b"x" * 200_000).status_code == 413
         assert c.get("/api/resolve", params={"q": "a" * 5000}).status_code == 422
-        assert c.get("/api/../app/main.py").status_code == 404
+        # 404, or the website's own page when frontend/dist is built; never the source code
+        assert "FastAPI(" not in c.get("/api/../app/main.py").text

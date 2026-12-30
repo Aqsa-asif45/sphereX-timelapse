@@ -10,8 +10,8 @@ export default function ServerBanner() {
       className="flex flex-wrap items-center gap-3 border-b border-danger/40 bg-danger/10 px-4 py-2 text-sm text-ink"
     >
       <span>
-        Cannot reach the TimeLens server, so no SPHEREx data can load. Is the backend running on
-        port 8000?
+        Cannot reach the TimeLens server, so no SPHEREx data can load.{' '}
+        {import.meta.env.DEV ? 'Is the backend running on port 8000?' : 'It may be starting up: try again in a minute.'}
       </span>
       <button
         type="button"

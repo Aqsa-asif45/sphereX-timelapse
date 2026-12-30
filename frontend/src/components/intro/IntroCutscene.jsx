@@ -142,9 +142,9 @@ function RouteMap({ index }) {
         transition={{ duration: WARP_MS / 1000, ease: [0.65, 0, 0.35, 1] }}
       >
         <svg width="26" height="22" viewBox="0 0 26 22">
-          <path d="M2 11 L18 3 Q24 11 18 19 Z" fill="#e3e9f1" />
+          <path d="M4 4 L14 4 Q21 6 25 11 Q21 16 14 18 L4 18 L7 11 Z" fill="#e3e9f1" />
           <circle cx="15" cy="11" r="3" fill="#ffb84d" />
-          <path d="M2 8 L-4 11 L2 14 Z" fill="#ffb84d" opacity="0.8" />
+          <path d="M5 8 L0 11 L5 14 Z" fill="#ffb84d" opacity="0.8" />
         </svg>
       </motion.span>
     </div>
@@ -182,6 +182,16 @@ export default function IntroCutscene({ onDone }) {
     const t = setTimeout(() => go(1), SCENE_MS)
     return () => clearTimeout(t)
   }, [playing, index, last, go])
+
+  // the page behind must not scroll (or show its scrollbar) while the intro covers it
+  useEffect(() => {
+    const root = document.documentElement
+    const before = root.style.overflow
+    root.style.overflow = 'hidden'
+    return () => {
+      root.style.overflow = before
+    }
+  }, [])
 
   // keyboard: Esc skips, arrows step; Tab stays inside the intro
   useEffect(() => {

@@ -30,6 +30,7 @@ from reproject import reproject_exact
 
 from ..config import IRSA_FILES, NPIX, settings
 from .archive import KEY_RE
+from .diskcache import load_bytes, save_bytes
 from .fitsio import FileReadError, file_header, hdu_layout, read_block, read_flag_block, sky_wcs
 
 CUTOUT_VERSION = "c3"  # c3: impossible (dead/cold/cosmic-ray) pixels blanked; c2: area resampling; c1: Lanczos-3
@@ -229,8 +230,7 @@ async def _make(client, sem, key, ra, dec, n, scale_arcsec, want_flags, want_var
         data = await _from_aws(client, sem, key, ra, dec, n, scale_arcsec, want_flags, want_var)
     except FileReadError:
         data = await _from_irsa(client, key, ra, dec, n, scale_arcsec, want_flags, want_var)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+    await save_bytes(path, data)
     return data
 
 
@@ -250,8 +250,10 @@ async def get_cutout(
         raise ValueError("Not a SPHEREx spectral image id.")
     raw = f"{CUTOUT_VERSION}|{key}|{ra:.6f}|{dec:.6f}|{n}|{scale_arcsec:.4f}|{int(flags)}|{int(variance)}"
     path = settings.cache_dir / "cutouts" / (hashlib.sha1(raw.encode()).hexdigest() + ".bin")
-    if path.exists():
-        return path.read_bytes()
+    layers = 1 + flags + variance
+    saved = await load_bytes(path)
+    if saved and len(saved) == layers * n * n * 4:  # a damaged file is made again
+        return saved
     job = _jobs.get(raw)
     if job is None or job.done():
         job = asyncio.ensure_future(_make(client, sem, key, ra, dec, n, scale_arcsec, flags, variance, path))

@@ -11,7 +11,6 @@ Very busy fields keep 400 exposures, spread evenly over time. Results are cached
 
 import asyncio
 import hashlib
-import json
 import math
 import time
 from datetime import UTC, datetime
@@ -23,6 +22,7 @@ from astropy.time import Time
 from ..config import NPIX, REF_MJD, settings
 from . import archive
 from .archive import describe_key
+from .diskcache import load_json, save_json
 from .fitsio import FileReadError, NotOnAws, file_header, sky_wcs, spectral_wcs
 
 SEARCH_VERSION = "s3"  # s3: pmdec was read from pmra before; s2: deep-survey collections added
@@ -88,6 +88,13 @@ def _cache_path(ra, dec, epoch, pmra, pmdec):
     return settings.cache_dir / "searches" / (hashlib.sha1(raw.encode()).hexdigest() + ".json")
 
 
+def _age_s(path) -> float:
+    try:
+        return time.time() - path.stat().st_mtime
+    except OSError:  # deleted meanwhile (cache limit)
+        return float("inf")
+
+
 async def search(
     client: httpx.AsyncClient,
     ra: float,
@@ -100,10 +107,10 @@ async def search(
     """The full search. `report(event)` is called with progress events (for the live stream)."""
     t0 = time.perf_counter()
     path = _cache_path(ra, dec, epoch_mjd, pmra, pmdec)
-    if path.exists() and not settings.no_search_cache:
-        out = json.loads(path.read_text())
+    out = None if settings.no_search_cache else await load_json(path)
+    if out:
         # an answer from the offline index is kept for an hour only: IRSA's full answer replaces it once IRSA is back
-        if "index" not in out["sources"] or time.time() - path.stat().st_mtime < INDEX_ANSWER_TTL_S:
+        if "index" not in out["sources"] or _age_s(path) < INDEX_ANSWER_TTL_S:
             out["from_cache"] = True
             return out
 
@@ -131,7 +138,15 @@ async def search(
     sem = asyncio.Semaphore(settings.http_concurrency)
     frames, failed, done, last = [], 0, 0, 0.0
 
+    # finish files one after another: without this, every file's first read queued ahead of any second read,
+    # so the progress stood at 0 until half of all the reads were done
+    at_once = asyncio.Semaphore(settings.http_concurrency)
+
     async def one(c):
+        async with at_once:
+            await check(c)
+
+    async def check(c):
         nonlocal failed, done, last
         try:
             for i, key in enumerate(c.get("ids") or [c["id"]]):  # sky-index candidates: newest version first
@@ -190,6 +205,5 @@ async def search(
         "from_cache": False,
     }
     if frames and out["complete"] and not settings.no_search_cache:  # never cache an empty or partial answer
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(out))
+        await save_json(path, out)
     return out

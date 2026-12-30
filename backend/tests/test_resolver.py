@@ -35,7 +35,7 @@ def test_five_targets_and_lookup():
     assert find_target("WISE 0855-0714").slug == "wise-0855"
     assert find_target("wise 0855−0714").slug == "wise-0855"
     assert find_target("Vega") is None
-    assert {t.slug for t in TARGETS if not t.in_gaia} == {"eps-indi-b", "wise-0855"}  # brown dwarfs
+    assert {t.slug for t in TARGETS if not t.in_gaia} == {"wise-0855"}  # Epsilon Indi B is in Gaia DR3
 
 
 def test_resolve_fixed_target_needs_no_network():

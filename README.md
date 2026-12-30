@@ -57,7 +57,7 @@ by someone else.
 | `/start` | Seven feature slides, each a link into the app: search, the whole-sky globe, a moving star, a spectrum, the mover hunt, the five challenge targets, and how it works |
 | `/explore?q=…` | The workspace for one target (see below) |
 | `/about` | Methods: where the data comes from, how images are lined up, and the limits |
-| `/embed?q=…` | A compact view for embedding in other pages |
+| `/embed?q=…` | The picture alone, for embedding in other pages (takes the same address settings as Explore) |
 
 The **Explore** workspace has four modes:
 
@@ -155,13 +155,20 @@ Every setting has a default, so nothing needs configuring. To change one, copy `
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `HOST`, `PORT` | `127.0.0.1`, `8000` | Where the API listens |
+| `HOST`, `PORT` | `127.0.0.1`, `8000` | Where the server listens when started with `python -m app` |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Frontend addresses allowed to call the API |
 | `CUTOUT_CONCURRENCY` | `24` | Cutouts made at once |
 | `HTTP_CONCURRENCY` | `24` | Requests to NASA/IRSA at once (64 made a home connection refuse requests: 10x slower) |
 | `MAX_EXPOSURES` | `400` | Most exposures kept per search (sampled evenly over time) |
 | `CACHE_DIR` | `backend/data/cache` | Where downloaded data is cached |
 | `NO_SEARCH_CACHE` | `false` | Set to `true` to always search afresh |
+| `CACHE_MAX_MB` | `0` (no limit) | Delete the oldest cached files above this size |
+| `RATE_LIMIT_PER_MIN` | `0` (no limit) | Searches, image batches and lookups per visitor per minute |
+
+## Putting it online
+
+The website and API run as one Docker container (`Dockerfile`, with a ready `render.yaml` for Render's free
+plan). Steps, settings and a check list: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Where the data comes from
 
@@ -187,11 +194,13 @@ by exact pixel overlap (no ringing); NASA's dead, cold and cosmic-ray pixels sta
 ```
 backend/
   app/
-    main.py          FastAPI app; every route is under /api
+    main.py          FastAPI app; every API route is under /api
+    __main__.py      starts the server with the HOST and PORT settings (python -m app)
     cli.py           warm, build-index and backdrop commands
     config.py        settings and archive addresses
     routers/         health, status, targets, resolve, observations, cutouts, pixels, catalogs, previews
-    services/        archive search, FITS reading, cutouts, catalogues, previews, sky index, backdrop
+    services/        archive search, FITS reading, cutouts, catalogues, previews, sky index, backdrop,
+                     disk cache, request limit, website (serves frontend/dist in production)
   data/              sky index and lookup tables (in git); cache/ (not in git)
   tests/
 frontend/
@@ -202,6 +211,7 @@ frontend/
     lib/, hooks/, store/, workers/
 docs/
   SCIENCE_RULES.md   the science rules and reference numbers
+  DEPLOY.md          putting the app online
   HOME_REDESIGN_PLAN.md
   screenshots/       the images in this README
 ```
