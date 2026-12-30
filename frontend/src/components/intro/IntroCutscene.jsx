@@ -39,7 +39,7 @@ const wordV = { hidden: { opacity: 0, y: 6 }, show: { opacity: 1, y: 0, transiti
 /** Nova's line, appearing word by word (screen readers get it whole). */
 function Line({ text }) {
   return (
-    <p className="text-base text-ink sm:text-lg">
+    <p className="text-base text-ink sm:text-lg [@media(max-height:620px)]:text-sm">
       <span className="sr-only">“{text}”</span>
       <motion.span aria-hidden="true" variants={wordsV}>
         {`“${text}”`.split(' ').map((w, i) => (
@@ -235,7 +235,7 @@ export default function IntroCutscene({ onDone }) {
       aria-modal="true"
       aria-labelledby="intro-title"
       data-testid="intro"
-      className="fixed inset-0 z-50 isolate flex flex-col overflow-hidden bg-bg"
+      className="fixed inset-x-0 top-0 z-50 isolate flex h-dvh flex-col overflow-hidden bg-bg"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1, transition: { duration: 1.2, ease: 'easeOut' } }}
       exit={{ opacity: 0, transition: { duration: 0.8, ease: 'easeIn' } }}
@@ -244,7 +244,7 @@ export default function IntroCutscene({ onDone }) {
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-bg/40 via-transparent to-bg/80" aria-hidden="true" />
 
       {/* top: route and Skip */}
-      <div className="flex items-start gap-3 px-4 pt-4">
+      <div className="flex items-start gap-3 px-4 pt-4 [@media(max-height:620px)]:pt-2">
         <div className="min-w-0 flex-1">
           <RouteMap index={index} />
         </div>
@@ -253,27 +253,28 @@ export default function IntroCutscene({ onDone }) {
         </button>
       </div>
 
-      {/* the scene */}
-      <div className="flex min-h-0 flex-1 items-center justify-center overflow-x-hidden overflow-y-auto px-4 py-2">
+      {/* the scene: centred by its own auto margins, so on a short screen it scrolls from its top (centring it
+          from here would push Nova's head out of reach). Phones: Nova beside the scanner, the words below. */}
+      <div className="flex min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-3 [@media(max-height:620px)]:pt-2.5 [@media(max-height:620px)]:pb-0">
         <AnimatePresence mode="wait">
           <motion.section
             key={scene.id}
             aria-live="polite"
-            className="grid w-full max-w-5xl items-center gap-6 md:grid-cols-[auto_minmax(0,1fr)_auto]"
+            className={`m-auto grid w-full max-w-5xl items-center gap-4 [@media(max-height:620px)]:gap-2 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-6 ${scene.slug ? 'max-md:grid-cols-2' : ''}`}
             variants={sceneV}
             initial="hidden"
             animate="show"
             exit="exit"
           >
             <motion.div variants={novaV} className="mx-auto">
-              <Nova pose={scene.pose} size={150} className="h-auto w-[110px] sm:w-[150px]" />
+              <Nova pose={scene.pose} size={150} className="h-auto w-[104px] md:w-[150px] [@media(max-height:620px)]:w-[78px]" />
             </motion.div>
 
-            <motion.div variants={panelV} className="flex flex-col gap-3 rounded-panel border border-line-2 bg-bg-2/75 p-5 backdrop-blur-md">
+            <motion.div variants={panelV} className="flex flex-col gap-2.5 rounded-panel border border-line-2 bg-bg-2/75 p-4 [@media(max-height:620px)]:gap-1.5 [@media(max-height:620px)]:px-4 [@media(max-height:620px)]:py-3 backdrop-blur-md max-md:order-last max-md:col-span-full sm:gap-3 sm:p-5">
               <motion.p variants={itemV} className="text-xs tracking-wide text-ink-3 uppercase">
                 {scene.slug ? `Stop ${index} of ${TARGETS.length} · ${scene.kind}` : 'Nova, TimeLens space trooper'}
               </motion.p>
-              <motion.h2 variants={itemV} id="intro-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              <motion.h2 variants={itemV} id="intro-title" className="text-2xl font-semibold tracking-tight sm:text-3xl [@media(max-height:620px)]:text-xl">
                 {scene.title}
               </motion.h2>
               <Line text={scene.line} />
@@ -299,7 +300,7 @@ export default function IntroCutscene({ onDone }) {
 
             {scene.slug && (
               <motion.figure variants={scannerV} className="mx-auto flex flex-col items-center gap-1.5">
-                <div className="relative rounded-panel border border-focus/50 p-1.5 shadow-[0_0_40px_-10px] shadow-focus/50">
+                <div className="relative overflow-hidden rounded-panel border border-focus/50 p-1.5 max-md:*:first:size-[124px]! [@media(max-height:620px)]:*:first:size-[92px]! shadow-[0_0_40px_-10px] shadow-focus/50">
                   <TargetPreview slug={scene.slug} size={180} alt={`${scene.title}: real SPHEREx images, one frame per visit`} />
                   {!reduce && (
                     <motion.span
@@ -310,7 +311,7 @@ export default function IntroCutscene({ onDone }) {
                     />
                   )}
                 </div>
-                <figcaption className="text-xs text-ink-2">Nova’s scanner · real SPHEREx data</figcaption>
+                <figcaption className="text-center text-xs text-ink-2">Nova’s scanner · real SPHEREx data</figcaption>
               </motion.figure>
             )}
           </motion.section>
@@ -318,7 +319,7 @@ export default function IntroCutscene({ onDone }) {
       </div>
 
       {/* bottom: progress and controls */}
-      <div className="flex flex-col items-center gap-3 px-4 pb-5">
+      <div className="flex flex-col items-center gap-3 px-4 pb-5 [@media(max-height:620px)]:gap-2 [@media(max-height:620px)]:pb-3">
         <div className="flex gap-1.5" aria-hidden="true">
           {SCENES.map((s, i) => (
             <span key={s.id} className={`h-1.5 rounded-full transition-all ${i === index ? 'w-6 bg-time' : 'w-1.5 bg-ink-3'}`} />
